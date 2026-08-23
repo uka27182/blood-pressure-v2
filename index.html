@@ -157,18 +157,38 @@
   .content-pad-fab{padding-bottom:86px;}
 
   /* ---------- main screen ---------- */
+  .period-row{
+    display:flex;
+    gap:8px;
+    margin:12px 0;
+  }
   .chip{
     display:block;
-    width:100%;
+    flex:1 1 auto;
+    min-width:0;
     text-align:left;
     background:var(--card);
     color:var(--text);
     border-radius:12px;
     padding:14px 16px;
     font-size:15px;
-    margin:12px 0;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
   }
   .chip:active{background:var(--card2);}
+  .chip-all{
+    flex:0 0 auto;
+    text-align:center;
+    background:var(--card);
+    color:var(--muted);
+    border-radius:12px;
+    padding:14px 18px;
+    font-size:15px;
+    font-weight:600;
+  }
+  .chip-all:active{background:var(--card2);}
+  .chip-all.active{background:var(--accent);color:#fff;}
 
   .card{
     background:var(--card);
@@ -263,15 +283,18 @@
   .hidden{display:none !important;}
 
   /* ---------- record screen ---------- */
-  .datetime-row{
-    display:flex;
-    align-items:center;
-    gap:6px;
+  .dt-section-label{
     color:var(--muted);
-    font-size:15px;
-    padding:8px 0 18px;
+    font-size:13px;
+    font-weight:600;
+    margin:6px 0 8px;
   }
-  .datetime-row svg{width:15px;height:15px;opacity:.8;}
+  .dt-value-label{
+    color:var(--text);
+    font-size:15px;
+    font-weight:700;
+    margin-bottom:8px;
+  }
 
   .wheels-row{
     display:flex;
@@ -337,16 +360,31 @@
     padding:0 2px;
   }
 
-  /* date-time bottom sheet reuses wheel styles but smaller gaps */
-  .dt-wheels{display:flex;align-items:stretch;gap:0;background:var(--card2);border-radius:14px;padding:0 4px;margin-top:8px;}
+  /* inline date-time wheels, always visible on the record screen */
+  .dt-wheels{
+    display:flex;
+    align-items:stretch;
+    gap:0;
+    background:var(--card);
+    border-radius:14px;
+    padding:0 4px;
+    margin-bottom:20px;
+  }
   .dt-wheel-col{flex:1 1 0;min-width:0;}
   .dt-col-year{flex:1.1 1 0;}
   .dt-col-date{flex:1.5 1 0;}
   .dt-col-hour, .dt-col-min{flex:0.8 1 0;}
   .dt-sep{
     display:flex;align-items:center;justify-content:center;
-    width:12px;font-size:20px;font-weight:700;color:var(--muted);
+    width:12px;font-size:17px;font-weight:700;color:var(--muted);
   }
+  .dt-wheels .wheel-item{
+    height:38px;
+    line-height:38px;
+    font-size:17px;
+  }
+  .dt-wheels .wheel-frame::before{top:calc(50% - 19px);}
+  .dt-wheels .wheel-frame::after{top:calc(50% + 19px);}
 
   /* ---------- overlays ---------- */
   .overlay{
@@ -359,30 +397,6 @@
   }
   .overlay.center{align-items:center;padding:20px;}
   .overlay.active{display:flex;}
-
-  .sheet{
-    width:100%;
-    max-width:480px;
-    background:var(--bg);
-    border-radius:20px 20px 0 0;
-    padding:20px 16px calc(16px + env(safe-area-inset-bottom));
-    max-height:88vh;
-    overflow-y:auto;
-  }
-  .sheet h2{font-size:18px;font-weight:700;margin-bottom:4px;}
-  .sheet-actions{display:flex;gap:10px;margin-top:20px;}
-  .sheet-actions .btn{
-    flex:1 1 0;
-    padding:14px;
-    border-radius:12px;
-    text-align:center;
-    font-size:15px;
-    font-weight:700;
-  }
-  .btn-cancel{background:var(--card);color:var(--text);}
-  .btn-cancel:active{background:var(--card2);}
-  .btn-ok{background:var(--accent);color:#fff;}
-  .btn-ok:active{filter:brightness(0.92);}
 
   .modal-card{
     width:100%;
@@ -517,7 +531,10 @@
 
   <div class="content">
     <div class="content-inner content-pad-fab">
-      <button class="chip" id="period-chip"></button>
+      <div class="period-row">
+        <button class="chip" id="period-chip"></button>
+        <button class="chip-all" id="btn-all-time">Все</button>
+      </div>
 
       <section class="card" id="chart-card">
         <div id="chart-empty" class="chart-empty hidden">Нет данных за период</div>
@@ -554,10 +571,15 @@
 
   <div class="content">
     <div class="content-inner content-pad-fab">
-      <button class="datetime-row" id="datetime-row">
-        <span id="datetime-row-text"></span>
-        <svg viewBox="0 0 24 24" fill="none"><path d="M4 20L4.6 16.7L15.6 5.7C16 5.3 16.6 5.3 17 5.7L18.3 7C18.7 7.4 18.7 8 18.3 8.4L7.3 19.4L4 20Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-      </button>
+      <div class="dt-section-label">Дата и время</div>
+      <div class="dt-value-label" id="dt-value-label"></div>
+      <div class="dt-wheels">
+        <div class="dt-wheel-col dt-col-year"><div class="wheel-frame"><div class="wheel" id="dt-wheel-year"></div></div></div>
+        <div class="dt-wheel-col dt-col-date"><div class="wheel-frame"><div class="wheel" id="dt-wheel-date"></div></div></div>
+        <div class="dt-wheel-col dt-col-hour"><div class="wheel-frame"><div class="wheel" id="dt-wheel-hour"></div></div></div>
+        <div class="dt-sep">:</div>
+        <div class="dt-wheel-col dt-col-min"><div class="wheel-frame"><div class="wheel" id="dt-wheel-min"></div></div></div>
+      </div>
 
       <div class="wheels-row">
         <div class="wheel-col">
@@ -584,24 +606,6 @@
   <div class="fab-wrap">
     <div class="fab-inner">
       <button class="fab-btn" id="btn-save-bottom">Сохранить</button>
-    </div>
-  </div>
-</div>
-
-<!-- ============ DATE-TIME BOTTOM SHEET ============ -->
-<div class="overlay" id="overlay-datetime">
-  <div class="sheet">
-    <h2>Дата и время</h2>
-    <div class="dt-wheels">
-      <div class="dt-wheel-col dt-col-year"><div class="wheel-frame"><div class="wheel" id="dt-wheel-year"></div></div></div>
-      <div class="dt-wheel-col dt-col-date"><div class="wheel-frame"><div class="wheel" id="dt-wheel-date"></div></div></div>
-      <div class="dt-wheel-col dt-col-hour"><div class="wheel-frame"><div class="wheel" id="dt-wheel-hour"></div></div></div>
-      <div class="dt-sep">:</div>
-      <div class="dt-wheel-col dt-col-min"><div class="wheel-frame"><div class="wheel" id="dt-wheel-min"></div></div></div>
-    </div>
-    <div class="sheet-actions">
-      <button class="btn btn-cancel" id="dt-cancel">Отмена</button>
-      <button class="btn btn-ok" id="dt-ok">ОК</button>
     </div>
   </div>
 </div>
@@ -667,6 +671,9 @@ var PULSE_MIN=30, PULSE_MAX=220;
 var ITEM_H = 44;
 var VISIBLE_ITEMS = 5;
 var WHEEL_H = ITEM_H * VISIBLE_ITEMS;
+
+var DT_ITEM_H = 38;
+var DT_VISIBLE_ITEMS = 3;
 
 /* ===================== helpers: dates ===================== */
 function pad2(n){ return (n<10?'0':'')+n; }
@@ -738,14 +745,14 @@ function persistTheme(t){ try{ localStorage.setItem(KEY_THEME, t); }catch(e){} }
 
 function defaultPeriod(){
   var n = new Date();
-  return { from: startOfDay(n).getTime(), to: endOfDay(n).getTime() };
+  return { from: startOfDay(n).getTime(), to: endOfDay(n).getTime(), all: false };
 }
 function loadPeriod(){
   try{
     var raw = localStorage.getItem(KEY_PERIOD);
     if (raw){
       var p = JSON.parse(raw);
-      if (p && typeof p.from === 'number' && typeof p.to === 'number') return p;
+      if (p && typeof p.from === 'number' && typeof p.to === 'number') return { from: p.from, to: p.to, all: !!p.all };
     }
   }catch(e){}
   return defaultPeriod();
@@ -786,13 +793,9 @@ var btnBack = $('btn-back');
 var btnSaveTop = $('btn-save-top');
 var btnSaveBottom = $('btn-save-bottom');
 var btnDelete = $('btn-delete');
-var datetimeRow = $('datetime-row');
-var datetimeRowText = $('datetime-row-text');
+var dtValueLabel = $('dt-value-label');
 var hintDia = $('hint-dia');
-
-var overlayDatetime = $('overlay-datetime');
-var dtCancel = $('dt-cancel');
-var dtOk = $('dt-ok');
+var btnAllTime = $('btn-all-time');
 
 var overlayPeriod = $('overlay-period');
 var periodModalTitle = $('period-modal-title');
@@ -835,10 +838,13 @@ function showToast(msg){
 }
 
 /* ===================== wheel component ===================== */
-function buildWheel(container, items, initialIndex, onSettle){
+function buildWheel(container, items, initialIndex, onSettle, itemH, visibleItems){
+  itemH = itemH || ITEM_H;
+  visibleItems = visibleItems || VISIBLE_ITEMS;
+  var wheelH = itemH * visibleItems;
   container.innerHTML = '';
-  container.style.height = WHEEL_H + 'px';
-  var pad = (WHEEL_H - ITEM_H) / 2;
+  container.style.height = wheelH + 'px';
+  var pad = (wheelH - itemH) / 2;
   container.style.paddingTop = pad + 'px';
   container.style.paddingBottom = pad + 'px';
   container.setAttribute('tabindex', '0');
@@ -855,7 +861,7 @@ function buildWheel(container, items, initialIndex, onSettle){
 
   function applyStyles(){
     var scrollTop = container.scrollTop;
-    var centerFloat = scrollTop / ITEM_H;
+    var centerFloat = scrollTop / itemH;
     var lo = Math.max(0, Math.floor(centerFloat - 3));
     var hi = Math.min(api.items.length - 1, Math.ceil(centerFloat + 3));
     for (var i = lo; i <= hi; i++){
@@ -871,8 +877,8 @@ function buildWheel(container, items, initialIndex, onSettle){
   }
 
   function settleNow(){
-    var idx = Math.max(0, Math.min(api.items.length - 1, Math.round(container.scrollTop / ITEM_H)));
-    var target = idx * ITEM_H;
+    var idx = Math.max(0, Math.min(api.items.length - 1, Math.round(container.scrollTop / itemH)));
+    var target = idx * itemH;
     if (Math.abs(container.scrollTop - target) > 1){
       container.scrollTo({ top: target, behavior: 'smooth' });
     }
@@ -895,12 +901,12 @@ function buildWheel(container, items, initialIndex, onSettle){
     var item = e.target.closest ? e.target.closest('.wheel-item') : null;
     if (!item) return;
     var idx = parseInt(item.dataset.i, 10);
-    container.scrollTo({ top: idx * ITEM_H, behavior: 'smooth' });
+    container.scrollTo({ top: idx * itemH, behavior: 'smooth' });
   });
 
   container.addEventListener('keydown', function(e){
-    if (e.key === 'ArrowUp'){ e.preventDefault(); api.setIndex(Math.max(0, api.index - 1)); }
-    else if (e.key === 'ArrowDown'){ e.preventDefault(); api.setIndex(Math.min(api.items.length - 1, api.index + 1)); }
+    if (e.key === 'ArrowUp'){ e.preventDefault(); api.setIndex(Math.max(0, api.index - 1), true); }
+    else if (e.key === 'ArrowDown'){ e.preventDefault(); api.setIndex(Math.min(api.items.length - 1, api.index + 1), true); }
   });
 
   var dragging = false, startY = 0, startTop = 0;
@@ -925,7 +931,7 @@ function buildWheel(container, items, initialIndex, onSettle){
   api.setIndex = function(i, notify){
     i = Math.max(0, Math.min(api.items.length - 1, i));
     api.index = i;
-    container.scrollTop = i * ITEM_H;
+    container.scrollTop = i * itemH;
     applyStyles();
     if (notify && onSettle) onSettle(api.items[i].value, i);
   };
@@ -943,7 +949,7 @@ function buildWheel(container, items, initialIndex, onSettle){
   };
 
   api.setIndex(Math.max(0, Math.min(items.length - 1, initialIndex)), false);
-  requestAnimationFrame(function(){ container.scrollTop = api.index * ITEM_H; applyStyles(); });
+  requestAnimationFrame(function(){ container.scrollTop = api.index * itemH; applyStyles(); });
 
   return api;
 }
@@ -998,16 +1004,19 @@ function findDateIndex(items, month, day){
 
 /* ===================== filtered records ===================== */
 function getFilteredRecords(){
+  if (period.all) return records.slice();
   return records.filter(function(r){ return r.ts >= period.from && r.ts <= period.to; });
 }
 
 /* ===================== render: main screen ===================== */
 function renderPeriodChip(){
-  periodChip.textContent = formatChipDate(period.from) + ' \u2013 ' + formatChipDate(period.to);
+  periodChip.textContent = period.all ? 'Все время' : (formatChipDate(period.from) + ' \u2013 ' + formatChipDate(period.to));
+  btnAllTime.classList.toggle('active', !!period.all);
 }
 
-function compactPeriodLabel(){
-  var a = new Date(period.from), b = new Date(period.to);
+function compactPeriodLabel(ascList){
+  if (!ascList || ascList.length === 0) return '';
+  var a = new Date(ascList[0].ts), b = new Date(ascList[ascList.length - 1].ts);
   var fa = (a.getMonth()+1) + '-' + a.getDate();
   var fb = (b.getMonth()+1) + '-' + b.getDate();
   return fa === fb ? fa : (fa + ' \u2013 ' + fb);
@@ -1079,7 +1088,7 @@ function drawChart(list){
     }
   });
 
-  svg += '<text x="' + marginLeft + '" y="' + (height - 4) + '" class="axis-x-label">' + compactPeriodLabel() + '</text>';
+  svg += '<text x="' + marginLeft + '" y="' + (height - 4) + '" class="axis-x-label">' + compactPeriodLabel(list) + '</text>';
   svg += '</svg>';
 
   chartWrap.innerHTML = svg;
@@ -1166,7 +1175,6 @@ function goToMain(){
   }
 }
 window.addEventListener('popstate', function(){
-  closeDatetimeSheet();
   closePeriodModal();
   closeConfirm();
   setActiveScreen('main');
@@ -1186,7 +1194,6 @@ function openRecordScreen(record){
   working = { sys: base.sys, dia: base.dia, pulse: base.pulse, ts: base.ts };
 
   btnDelete.classList.toggle('hidden', !record);
-  updateDatetimeRowText();
 
   history.pushState({ screen: 'record' }, '');
   setActiveScreen('record');
@@ -1198,11 +1205,13 @@ function openRecordScreen(record){
   wheelDia = buildWheel(freshContainer('wheel-dia'), numberItems(DIA_MIN, DIA_MAX), working.dia - DIA_MIN, function(v){ working.dia = v; validateForm(); });
   wheelPulse = buildWheel(freshContainer('wheel-pulse'), numberItems(PULSE_MIN, PULSE_MAX), working.pulse - PULSE_MIN, function(v){ working.pulse = v; validateForm(); });
 
+  buildDateTimeWheels();
+  updateDtValueLabel();
   validateForm();
 }
 
-function updateDatetimeRowText(){
-  datetimeRowText.textContent = formatDatetimeRow(working.ts);
+function updateDtValueLabel(){
+  dtValueLabel.textContent = formatDatetimeRow(working.ts);
 }
 
 function validateForm(){
@@ -1250,8 +1259,10 @@ confirmOk.addEventListener('click', function(){
   goToMain();
 });
 
-/* ===================== date-time bottom sheet ===================== */
-function openDatetimeSheet(){
+/* ===================== inline date-time wheels ===================== */
+// The wheels update `working.ts` live as the person scrolls them, so saving
+// the record takes a single tap on "Сохранить" — no extra confirm step.
+function buildDateTimeWheels(){
   var d = new Date(working.ts);
   dtState.year = d.getFullYear();
   dtState.month = d.getMonth();
@@ -1259,26 +1270,30 @@ function openDatetimeSheet(){
   dtState.hour = d.getHours();
   dtState.minute = d.getMinutes();
 
-  overlayDatetime.classList.add('active');
-
-  // (re)build wheels only after the sheet is visible, on fresh nodes so no
-  // event listeners accumulate across repeated open/close cycles.
   var curYear = new Date().getFullYear();
-  var yItems = yearItems(curYear);
-  dtWheelYear = buildWheel(freshContainer('dt-wheel-year'), yItems, dtState.year - (curYear - 5), function(v){
+  dtWheelYear = buildWheel(freshContainer('dt-wheel-year'), yearItems(curYear), dtState.year - (curYear - 5), function(v){
     dtState.year = v;
     rebuildDateWheel();
-  });
+    commitDateTime();
+  }, DT_ITEM_H, DT_VISIBLE_ITEMS);
 
   dtWheelDate = buildWheel(freshContainer('dt-wheel-date'), dateItemsForYear(dtState.year), 0, function(v){
     dtState.month = v.month;
     dtState.day = v.day;
-  });
+    commitDateTime();
+  }, DT_ITEM_H, DT_VISIBLE_ITEMS);
   rebuildDateWheel();
 
-  dtWheelHour = buildWheel(freshContainer('dt-wheel-hour'), hourItems(), dtState.hour, function(v){ dtState.hour = v; });
-  dtWheelMin = buildWheel(freshContainer('dt-wheel-min'), minuteItems(), dtState.minute, function(v){ dtState.minute = v; });
+  dtWheelHour = buildWheel(freshContainer('dt-wheel-hour'), hourItems(), dtState.hour, function(v){
+    dtState.hour = v;
+    commitDateTime();
+  }, DT_ITEM_H, DT_VISIBLE_ITEMS);
+  dtWheelMin = buildWheel(freshContainer('dt-wheel-min'), minuteItems(), dtState.minute, function(v){
+    dtState.minute = v;
+    commitDateTime();
+  }, DT_ITEM_H, DT_VISIBLE_ITEMS);
 }
+
 function rebuildDateWheel(){
   var items = dateItemsForYear(dtState.year);
   var idx = findDateIndex(items, dtState.month, dtState.day);
@@ -1286,21 +1301,35 @@ function rebuildDateWheel(){
   dtState.day = items[idx].value.day;
   dtWheelDate.setItems(items, idx);
 }
-function closeDatetimeSheet(){ overlayDatetime.classList.remove('active'); }
 
-datetimeRow.addEventListener('click', openDatetimeSheet);
-dtCancel.addEventListener('click', closeDatetimeSheet);
-dtOk.addEventListener('click', function(){
+// Applies the current wheel selection to `working.ts`. If it lands in the
+// future, clamps to now and silently snaps the wheels back so what's shown
+// always matches what will be saved.
+function commitDateTime(){
   var dt = new Date(dtState.year, dtState.month, dtState.day, dtState.hour, dtState.minute, 0, 0);
   var ts = dt.getTime();
   var now = Date.now();
-  if (ts > now) ts = now;
+  if (ts > now){
+    ts = now;
+    var n = new Date(now);
+    dtState.year = n.getFullYear();
+    dtState.month = n.getMonth();
+    dtState.day = n.getDate();
+    dtState.hour = n.getHours();
+    dtState.minute = n.getMinutes();
+
+    var curYear = new Date().getFullYear();
+    dtWheelYear.setIndex(dtState.year - (curYear - 5), false);
+    var items = dateItemsForYear(dtState.year);
+    var idx = findDateIndex(items, dtState.month, dtState.day);
+    dtWheelDate.setItems(items, idx);
+    dtWheelHour.setIndex(dtState.hour, false);
+    dtWheelMin.setIndex(dtState.minute, false);
+  }
   working.ts = ts;
-  updateDatetimeRowText();
+  updateDtValueLabel();
   validateForm();
-  closeDatetimeSheet();
-});
-overlayDatetime.addEventListener('click', function(e){ if (e.target === overlayDatetime) closeDatetimeSheet(); });
+}
 
 /* ===================== period range modal ===================== */
 function openPeriodModal(){
@@ -1403,13 +1432,20 @@ periodCancel.addEventListener('click', closePeriodModal);
 periodOk.addEventListener('click', function(){
   if (!periodTemp.from) { closePeriodModal(); return; }
   var toBase = periodTemp.to || periodTemp.from;
-  period = { from: startOfDay(periodTemp.from).getTime(), to: endOfDay(toBase).getTime() };
+  period = { from: startOfDay(periodTemp.from).getTime(), to: endOfDay(toBase).getTime(), all: false };
   persistPeriod(period);
   showAllHistory = false;
   closePeriodModal();
   renderMain();
 });
 overlayPeriod.addEventListener('click', function(e){ if (e.target === overlayPeriod) closePeriodModal(); });
+
+btnAllTime.addEventListener('click', function(){
+  period.all = !period.all;
+  persistPeriod(period);
+  showAllHistory = false;
+  renderMain();
+});
 
 /* ===================== export ===================== */
 function doExport(){
@@ -1418,7 +1454,10 @@ function doExport(){
     showToast('Нет данных за выбранный период');
     return;
   }
-  var header = 'Давление: ' + formatExportHeaderDate(period.from) + ' \u2013 ' + formatExportHeaderDate(period.to);
+  var rangeText = period.all
+    ? (formatExportHeaderDate(list[0].ts) + ' \u2013 ' + formatExportHeaderDate(list[list.length - 1].ts) + ' (\u0432\u0441\u0451 \u0432\u0440\u0435\u043c\u044f)')
+    : (formatExportHeaderDate(period.from) + ' \u2013 ' + formatExportHeaderDate(period.to));
+  var header = 'Давление: ' + rangeText;
   var rows = list.map(function(r){
     return formatExportRowDate(r.ts) + ' ' + formatTime(r.ts) + ' \u2014 ' + r.sys + '/' + r.dia + ', \u043f\u0443\u043b\u044c\u0441 ' + r.pulse;
   });
