@@ -3,6 +3,7 @@ Desktop.ini
 .DS_Store
 
 .vscode/
+.agents
 .idea/
 .ai/
 *.swp
