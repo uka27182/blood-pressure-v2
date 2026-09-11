@@ -118,6 +118,7 @@
   .link-btn.accent{color:var(--accent);}
   .link-btn:disabled{color:var(--muted-dim);}
   .topbar-actions{display:flex;align-items:center;gap:4px;flex:0 0 auto;}
+  #screen-record .topbar-inner{justify-content:space-between;}
 
   .content{
     flex:1 1 auto;
@@ -284,18 +285,16 @@
   .hidden{display:none !important;}
 
   /* ---------- record screen ---------- */
-  .dt-section-label{
+  .dt-summary-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
     color:var(--muted);
-    font-size:13px;
+    font-size:14px;
     font-weight:600;
     margin:6px 0 8px;
   }
-  .dt-value-label{
-    color:var(--text);
-    font-size:15px;
-    font-weight:700;
-    margin-bottom:8px;
-  }
+  .dt-summary-row #dt-value-label{white-space:nowrap;}
 
   .wheels-row{
     display:flex;
@@ -565,15 +564,16 @@
       <button class="icon-btn" id="btn-back" aria-label="Назад">
         <svg viewBox="0 0 24 24" fill="none"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <h1>Записать</h1>
       <button class="link-btn accent" id="btn-save-top">Сохранить</button>
     </div>
   </div>
 
   <div class="content">
     <div class="content-inner content-pad-fab">
-      <div class="dt-section-label">Дата и время</div>
-      <div class="dt-value-label" id="dt-value-label"></div>
+      <div class="dt-summary-row">
+        <span>Дата и время</span>
+        <span id="dt-value-label"></span>
+      </div>
       <div class="dt-wheels">
         <div class="dt-wheel-col dt-col-year"><div class="wheel-frame"><div class="wheel" id="dt-wheel-year"></div></div></div>
         <div class="dt-wheel-col dt-col-date"><div class="wheel-frame"><div class="wheel" id="dt-wheel-date"></div></div></div>
