@@ -92,6 +92,9 @@
     font-size:20px;
     font-weight:700;
     flex:1 1 auto;
+    align-self:stretch;
+    display:flex;
+    align-items:center;
     white-space:nowrap;
     overflow:hidden;
     text-overflow:ellipsis;
@@ -118,7 +121,8 @@
   .link-btn.accent{color:var(--accent);}
   .link-btn:disabled{color:var(--muted-dim);}
   .topbar-actions{display:flex;align-items:center;gap:4px;flex:0 0 auto;}
-  #screen-record .topbar-inner{justify-content:space-between;}
+  .topbar-actions .icon-btn{width:40px;height:40px;}
+  .topbar-actions .icon-btn svg{width:24px;height:24px;}
 
   .content{
     flex:1 1 auto;
@@ -489,6 +493,24 @@
   .confirm-actions .btn-danger{background:var(--accent);color:#fff;}
   .confirm-actions .btn-neutral{background:var(--card2);color:var(--text);}
 
+  .data-menu-card{
+    width:100%;max-width:480px;
+    background:var(--card);
+    border-radius:18px 18px 0 0;
+    padding:12px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  .data-menu-title{font-size:16px;font-weight:700;padding:8px 4px 12px;}
+  .data-menu-action, .data-menu-cancel{
+    display:block;width:100%;min-height:52px;
+    border-radius:12px;padding:14px 16px;
+    font-size:16px;font-weight:600;text-align:left;
+  }
+  .data-menu-action{background:var(--card2);color:var(--text);}
+  .data-menu-action.danger{color:var(--accent);margin-top:8px;}
+  .data-menu-action:disabled{color:var(--muted-dim);}
+  .data-menu-cancel{background:transparent;color:var(--muted);text-align:center;margin-top:8px;}
+  .confirm-note{color:var(--muted);font-size:14px;line-height:1.4;}
+
   .toast{
     position:fixed;
     left:50%;bottom:24px;
@@ -523,8 +545,10 @@
     <div class="topbar-inner">
       <h1>Кровяное давление</h1>
       <div class="topbar-actions">
-        <button class="link-btn" id="btn-export">Экспорт</button>
         <button class="icon-btn" id="btn-theme" aria-label="Сменить тему"></button>
+        <button class="icon-btn" id="btn-data-menu" aria-label="Действия с данными" aria-haspopup="dialog" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+        </button>
       </div>
     </div>
   </div>
@@ -564,7 +588,6 @@
       <button class="icon-btn" id="btn-back" aria-label="Назад">
         <svg viewBox="0 0 24 24" fill="none"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <button class="link-btn accent" id="btn-save-top">Сохранить</button>
     </div>
   </div>
 
@@ -647,6 +670,28 @@
     <div class="confirm-actions">
       <button class="btn-neutral" id="confirm-cancel">Отмена</button>
       <button class="btn-danger" id="confirm-ok">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DATA MENU ============ -->
+<div class="overlay" id="overlay-data-menu">
+  <div class="data-menu-card" role="dialog" aria-modal="true" aria-labelledby="data-menu-title">
+    <h2 class="data-menu-title" id="data-menu-title">Данные</h2>
+    <button class="data-menu-action" id="btn-export">Экспортировать записи</button>
+    <button class="data-menu-action danger" id="btn-delete-all">Удалить все измерения</button>
+    <button class="data-menu-cancel" id="data-menu-cancel">Отмена</button>
+  </div>
+</div>
+
+<!-- ============ DELETE ALL CONFIRM ============ -->
+<div class="overlay center" id="overlay-delete-all">
+  <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="delete-all-confirm-title">
+    <p id="delete-all-confirm-title">Удалить все измерения?</p>
+    <p class="confirm-note" id="delete-all-confirm-note"></p>
+    <div class="confirm-actions">
+      <button class="btn-neutral" id="delete-all-cancel">Отмена</button>
+      <button class="btn-danger" id="delete-all-confirm">Удалить всё</button>
     </div>
   </div>
 </div>
@@ -789,10 +834,12 @@ var btnShowAll = $('btn-show-all');
 var btnAdd = $('btn-add');
 var btnExport = $('btn-export');
 var btnTheme = $('btn-theme');
+var btnDataMenu = $('btn-data-menu');
+var btnDeleteAll = $('btn-delete-all');
+var dataMenuCancel = $('data-menu-cancel');
 
-var btnBack = $('btn-back');
-var btnSaveTop = $('btn-save-top');
-var btnSaveBottom = $('btn-save-bottom');
+  var btnBack = $('btn-back');
+  var btnSaveBottom = $('btn-save-bottom');
 var btnDelete = $('btn-delete');
 var dtValueLabel = $('dt-value-label');
 var hintDia = $('hint-dia');
@@ -810,6 +857,11 @@ var periodOk = $('period-ok');
 var overlayConfirm = $('overlay-confirm');
 var confirmCancel = $('confirm-cancel');
 var confirmOk = $('confirm-ok');
+var overlayDataMenu = $('overlay-data-menu');
+var overlayDeleteAll = $('overlay-delete-all');
+var deleteAllConfirmNote = $('delete-all-confirm-note');
+var deleteAllCancel = $('delete-all-cancel');
+var deleteAllConfirm = $('delete-all-confirm');
 
 var toastEl = $('toast');
 
@@ -1161,6 +1213,45 @@ function renderMain(){
   renderHistoryList();
 }
 
+/* ===================== data actions ===================== */
+function measurementCountText(count){
+  var lastTwo = count % 100;
+  var last = count % 10;
+  var word = (lastTwo >= 11 && lastTwo <= 14) ? 'измерений' : (last === 1 ? 'измерение' : (last >= 2 && last <= 4 ? 'измерения' : 'измерений'));
+  return count + ' ' + word;
+}
+function openDataMenu(){
+  btnDeleteAll.disabled = records.length === 0;
+  overlayDataMenu.classList.add('active');
+  btnDataMenu.setAttribute('aria-expanded', 'true');
+}
+function closeDataMenu(){
+  overlayDataMenu.classList.remove('active');
+  btnDataMenu.setAttribute('aria-expanded', 'false');
+}
+function openDeleteAllConfirm(){
+  if (records.length === 0) return;
+  closeDataMenu();
+  deleteAllConfirmNote.textContent = 'Будет удалено ' + measurementCountText(records.length) + '. Это действие нельзя отменить.';
+  overlayDeleteAll.classList.add('active');
+}
+function closeDeleteAllConfirm(){ overlayDeleteAll.classList.remove('active'); }
+
+btnDataMenu.addEventListener('click', openDataMenu);
+dataMenuCancel.addEventListener('click', closeDataMenu);
+overlayDataMenu.addEventListener('click', function(e){ if (e.target === overlayDataMenu) closeDataMenu(); });
+btnDeleteAll.addEventListener('click', openDeleteAllConfirm);
+deleteAllCancel.addEventListener('click', closeDeleteAllConfirm);
+deleteAllConfirm.addEventListener('click', function(){
+  records = [];
+  persistRecords(records);
+  records = loadRecords();
+  showAllHistory = false;
+  closeDeleteAllConfirm();
+  renderMain();
+  showToast('Все измерения удалены');
+});
+
 /* ===================== screen navigation ===================== */
 function setActiveScreen(name){
   screenMain.classList.toggle('active', name === 'main');
@@ -1178,6 +1269,8 @@ function goToMain(){
 window.addEventListener('popstate', function(){
   closePeriodModal();
   closeConfirm();
+  closeDataMenu();
+  closeDeleteAllConfirm();
   setActiveScreen('main');
   renderMain();
 });
@@ -1217,7 +1310,6 @@ function updateDtValueLabel(){
 
 function validateForm(){
   var valid = working.dia < working.sys && working.ts <= Date.now();
-  btnSaveTop.disabled = !valid;
   btnSaveBottom.disabled = !valid;
   hintDia.textContent = (working.dia >= working.sys) ? 'Меньше систолического' : '';
 }
@@ -1238,7 +1330,6 @@ function saveWorkingRecord(){
   goToMain();
 }
 
-btnSaveTop.addEventListener('click', saveWorkingRecord);
 btnSaveBottom.addEventListener('click', saveWorkingRecord);
 btnBack.addEventListener('click', function(){ goToMain(); });
 btnAdd.addEventListener('click', function(){ openRecordScreen(null); });
@@ -1499,7 +1590,10 @@ function legacyCopy(text){
   }
   document.body.removeChild(ta);
 }
-btnExport.addEventListener('click', doExport);
+btnExport.addEventListener('click', function(){
+  closeDataMenu();
+  doExport();
+});
 
 /* ===================== resize ===================== */
 var resizeTimer = null;
