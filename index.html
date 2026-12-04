@@ -164,7 +164,7 @@
   /* ---------- main screen ---------- */
   .period-row{
     display:flex;
-    gap:8px;
+    gap:4px;
     margin:12px 0;
   }
   .chip{
@@ -175,25 +175,26 @@
     background:var(--card);
     color:var(--text);
     border-radius:12px;
-    padding:14px 16px;
-    font-size:15px;
+    padding:14px 8px;
+    font-size:13px;
     white-space:nowrap;
     overflow:hidden;
     text-overflow:ellipsis;
   }
   .chip:active{background:var(--card2);}
-  .chip-all{
+  .chip-preset{
     flex:0 0 auto;
     text-align:center;
     background:var(--card);
     color:var(--muted);
     border-radius:12px;
-    padding:14px 18px;
+    min-width:44px;
+    padding:14px 8px;
     font-size:15px;
     font-weight:600;
   }
-  .chip-all:active{background:var(--card2);}
-  .chip-all.active{background:var(--accent);color:#fff;}
+  .chip-preset:active{background:var(--card2);}
+  .chip-preset[aria-pressed="true"]{background:var(--accent);color:#fff;}
 
   .card{
     background:var(--card);
@@ -557,7 +558,9 @@
     <div class="content-inner content-pad-fab">
       <div class="period-row">
         <button class="chip" id="period-chip"></button>
-        <button class="chip-all" id="btn-all-time">Все</button>
+        <button class="chip-preset" id="btn-last-week" aria-label="Последние 7 дней, включая сегодня" title="Последние 7 дней, включая сегодня" aria-pressed="false">7</button>
+        <button class="chip-preset" id="btn-last-month" aria-label="Последний 31 день, включая сегодня" title="Последний 31 день, включая сегодня" aria-pressed="false">31</button>
+        <button class="chip-preset" id="btn-all-time" aria-pressed="false">Все</button>
       </div>
 
       <section class="card" id="chart-card">
@@ -737,7 +740,7 @@ function formatShortDate(ts){
 }
 function formatChipDate(ts){
   var d = new Date(ts);
-  return d.getDate()+' '+MONTHS_SHORT[d.getMonth()]+', '+d.getFullYear();
+  return pad2(d.getDate())+'.'+pad2(d.getMonth()+1)+'.'+pad2(d.getFullYear()%100);
 }
 function formatExportHeaderDate(ts){
   var d = new Date(ts);
@@ -789,9 +792,10 @@ function loadTheme(){
 }
 function persistTheme(t){ try{ localStorage.setItem(KEY_THEME, t); }catch(e){} }
 
-function defaultPeriod(){
-  var n = new Date();
-  return { from: startOfDay(n).getTime(), to: endOfDay(n).getTime(), all: false };
+function recentPeriod(days, today){
+  var first = startOfDay(today);
+  first.setDate(first.getDate() - (days - 1));
+  return { from: first.getTime(), to: endOfDay(today).getTime(), all: false };
 }
 function loadPeriod(){
   try{
@@ -801,7 +805,7 @@ function loadPeriod(){
       if (p && typeof p.from === 'number' && typeof p.to === 'number') return { from: p.from, to: p.to, all: !!p.all };
     }
   }catch(e){}
-  return defaultPeriod();
+  return recentPeriod(1, new Date());
 }
 function persistPeriod(p){ try{ localStorage.setItem(KEY_PERIOD, JSON.stringify(p)); }catch(e){} }
 
@@ -843,6 +847,8 @@ var dataMenuCancel = $('data-menu-cancel');
 var btnDelete = $('btn-delete');
 var dtValueLabel = $('dt-value-label');
 var hintDia = $('hint-dia');
+var btnLastWeek = $('btn-last-week');
+var btnLastMonth = $('btn-last-month');
 var btnAllTime = $('btn-all-time');
 
 var overlayPeriod = $('overlay-period');
@@ -1063,8 +1069,17 @@ function getFilteredRecords(){
 
 /* ===================== render: main screen ===================== */
 function renderPeriodChip(){
-  periodChip.textContent = period.all ? 'Все время' : (formatChipDate(period.from) + ' \u2013 ' + formatChipDate(period.to));
-  btnAllTime.classList.toggle('active', !!period.all);
+  var from = formatChipDate(period.from);
+  var to = formatChipDate(period.to);
+  var label = from === to ? from : from + '\u2013' + to;
+  periodChip.textContent = period.all ? 'Все время' : label;
+
+  var today = new Date();
+  var week = recentPeriod(7, today);
+  var month = recentPeriod(31, today);
+  btnLastWeek.setAttribute('aria-pressed', !period.all && period.from === week.from && period.to === week.to);
+  btnLastMonth.setAttribute('aria-pressed', !period.all && period.from === month.from && period.to === month.to);
+  btnAllTime.setAttribute('aria-pressed', period.all);
 }
 
 function compactPeriodLabel(ascList){
@@ -1524,19 +1539,26 @@ periodCancel.addEventListener('click', closePeriodModal);
 periodOk.addEventListener('click', function(){
   if (!periodTemp.from) { closePeriodModal(); return; }
   var toBase = periodTemp.to || periodTemp.from;
-  period = { from: startOfDay(periodTemp.from).getTime(), to: endOfDay(toBase).getTime(), all: false };
-  persistPeriod(period);
-  showAllHistory = false;
   closePeriodModal();
-  renderMain();
+  applyPeriod({ from: startOfDay(periodTemp.from).getTime(), to: endOfDay(toBase).getTime(), all: false });
 });
 overlayPeriod.addEventListener('click', function(e){ if (e.target === overlayPeriod) closePeriodModal(); });
 
-btnAllTime.addEventListener('click', function(){
-  period.all = !period.all;
+function applyPeriod(next){
+  period = next;
   persistPeriod(period);
   showAllHistory = false;
   renderMain();
+}
+
+btnLastWeek.addEventListener('click', function(){
+  applyPeriod(recentPeriod(7, new Date()));
+});
+btnLastMonth.addEventListener('click', function(){
+  applyPeriod(recentPeriod(31, new Date()));
+});
+btnAllTime.addEventListener('click', function(){
+  applyPeriod({ from: period.from, to: period.to, all: !period.all });
 });
 
 /* ===================== export ===================== */
