@@ -23,6 +23,8 @@
     --muted-dim:#5c5c5c;
     --accent:#e5484d;
     --accent-dim:#7a2c2f;
+    --arm-left:#2fbfb0;
+    --note:#f5c518;
     --divider:rgba(255,255,255,0.08);
     --shadow:rgba(0,0,0,0.35);
     --overlay:rgba(0,0,0,0.55);
@@ -36,6 +38,8 @@
     --muted-dim:#a8a8a8;
     --accent:#dd3b40;
     --accent-dim:#f3c6c7;
+    --arm-left:#0f9d8f;
+    --note:#e0a800;
     --divider:rgba(0,0,0,0.08);
     --shadow:rgba(0,0,0,0.12);
     --overlay:rgba(0,0,0,0.35);
@@ -227,7 +231,18 @@
   .chart-svg{display:block;width:100%;height:auto;}
   .grid-line{stroke:var(--divider);stroke-width:1;stroke-dasharray:3 4;}
   .grid-label{fill:var(--muted);font-size:11px;}
-  .bar{fill:var(--accent);}
+  .bar{pointer-events:all;}
+  .bar.arm-r{--c:var(--accent);}
+  .bar.arm-l{--c:var(--arm-left);}
+  .bar.pos-sit{fill:var(--c);}
+  .bar.pos-stand{fill:none;stroke:var(--c);stroke-width:2;}
+  .bar.pos-lie{stroke:var(--c);stroke-width:1.5;}
+  .bar.pos-lie.arm-r{fill:url(#hatch-r);}
+  .bar.pos-lie.arm-l{fill:url(#hatch-l);}
+  .hatch-r{fill:var(--accent);}
+  .hatch-l{fill:var(--arm-left);}
+  .bar-note{fill:var(--note);pointer-events:none;}
+  .bar-meds{fill:var(--text);pointer-events:none;}
   .bar-label{fill:var(--text);font-size:11px;font-weight:700;}
   .axis-x-label{fill:var(--muted);font-size:11px;}
 
@@ -247,6 +262,7 @@
     z-index:5;
   }
   .chart-tooltip b{color:var(--accent);}
+  .chart-tooltip .tt-note{display:block;white-space:normal;max-width:200px;color:var(--note);}
 
   .section-title{
     font-size:19px;
@@ -260,7 +276,7 @@
     justify-content:space-between;
     align-items:center;
     width:100%;
-    height:48px;
+    min-height:48px;
     background:var(--card);
     border-radius:14px;
     padding:0 16px;
@@ -271,6 +287,7 @@
   .hc-values{font-size:27px;font-weight:700;}
   .hc-sep{color:var(--muted);margin:0 2px;font-weight:400;}
   .hc-pulse{color:var(--muted);font-size:14px;}
+  .hc-meta{flex-basis:100%;color:var(--muted);font-size:13px;line-height:1.35;word-break:break-word;padding-bottom:6px;}
   .hc-time{color:var(--muted);font-size:13px;white-space:nowrap;padding-top:2px;}
 
   .ghost-btn{
@@ -308,6 +325,14 @@
     border-radius:16px;
     padding:6px 6px 0;
   }
+  .opts{background:var(--card);border-radius:16px;padding:12px;margin-top:10px;display:flex;flex-direction:column;gap:10px;}
+  .opt-row{display:flex;align-items:center;gap:10px;}
+  .opt-label{flex:0 0 84px;color:var(--muted);font-size:14px;font-weight:600;}
+  .seg{flex:1;display:flex;gap:3px;background:var(--card2);border-radius:12px;padding:3px;}
+  .seg-btn{flex:1;min-height:40px;border-radius:9px;font-size:14px;font-weight:600;color:var(--muted);}
+  .seg-btn[aria-checked="true"]{background:var(--accent);color:#fff;}
+  .note-input{flex:1;min-width:0;height:46px;background:var(--card2);color:var(--text);border:0;border-radius:12px;padding:0 12px;font-size:16px;font-family:inherit;}
+  .note-input::placeholder{color:var(--muted-dim);}
   .wheel-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;}
   .wheel{
     position:relative;
@@ -626,6 +651,35 @@
         </div>
       </div>
 
+      <div class="opts">
+        <div class="opt-row">
+          <span class="opt-label">Рука</span>
+          <div class="seg" data-key="arm" role="radiogroup" aria-label="Рука">
+            <button type="button" class="seg-btn" role="radio" data-v="R" aria-checked="false">Правая</button>
+            <button type="button" class="seg-btn" role="radio" data-v="L" aria-checked="false">Левая</button>
+          </div>
+        </div>
+        <div class="opt-row">
+          <span class="opt-label">Положение</span>
+          <div class="seg" data-key="pos" role="radiogroup" aria-label="Положение">
+            <button type="button" class="seg-btn" role="radio" data-v="sit" aria-checked="false">Сидя</button>
+            <button type="button" class="seg-btn" role="radio" data-v="lie" aria-checked="false">Лёжа</button>
+            <button type="button" class="seg-btn" role="radio" data-v="stand" aria-checked="false">Стоя</button>
+          </div>
+        </div>
+        <div class="opt-row">
+          <span class="opt-label">Таблетки</span>
+          <div class="seg" data-key="meds" role="radiogroup" aria-label="Таблетки">
+            <button type="button" class="seg-btn" role="radio" data-v="0" aria-checked="false">Нет</button>
+            <button type="button" class="seg-btn" role="radio" data-v="1" aria-checked="false">Принял</button>
+          </div>
+        </div>
+        <div class="opt-row">
+          <span class="opt-label">Заметка</span>
+          <input class="note-input" id="note-input" type="text" maxlength="80" autocomplete="off" placeholder="Например: после кофе" aria-label="Заметка">
+        </div>
+      </div>
+
       <button class="ghost-btn danger hidden" id="btn-delete">Удалить</button>
     </div>
   </div>
@@ -764,6 +818,19 @@ function formatDatetimeRow(ts){
   if (d.getFullYear()===nowY) return formatShortDate(ts)+', '+formatTime(ts);
   return formatShortDate(ts)+' '+d.getFullYear()+', '+formatTime(ts);
 }
+function esc(t){
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+var POS_LABEL = { sit:'сидя', lie:'лёжа', stand:'стоя' };
+// all=true: always list arm and position; otherwise only non-default values (left arm, lying, standing).
+function recordMeta(r, all){
+  var parts = [];
+  if (all || r.arm === 'L') parts.push(r.arm === 'L' ? 'Левая рука' : 'Правая рука');
+  if (all || (r.pos && r.pos !== 'sit')) parts.push(POS_LABEL[r.pos] || 'сидя');
+  if (r.meds) parts.push('таблетки приняты');
+  var out = parts.join(' \u00b7 ');
+  return out.charAt(0).toUpperCase() + out.slice(1);
+}
 function daysInMonth(year, month){ return new Date(year, month+1, 0).getDate(); }
 
 function genId(){
@@ -846,6 +913,7 @@ var dataMenuCancel = $('data-menu-cancel');
   var btnSaveBottom = $('btn-save-bottom');
 var btnDelete = $('btn-delete');
 var dtValueLabel = $('dt-value-label');
+var noteInput = $('note-input');
 var hintDia = $('hint-dia');
 var btnLastWeek = $('btn-last-week');
 var btnLastMonth = $('btn-last-month');
@@ -1140,6 +1208,11 @@ function drawChart(list){
     svg += '<text x="' + (marginLeft - 8) + '" y="' + (y + 4) + '" class="grid-label" text-anchor="end">' + v + '</text>';
   });
 
+  svg += '<defs>' +
+    '<pattern id="hatch-r" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.4" height="5" class="hatch-r"/></pattern>' +
+    '<pattern id="hatch-l" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.4" height="5" class="hatch-l"/></pattern>' +
+  '</defs>';
+
   var n = list.length;
   var barW = n > 0 ? Math.max(4, Math.min(26, (plotW / n) * 0.5)) : 0;
   var showLabels = n <= 10 && n > 0;
@@ -1149,7 +1222,16 @@ function drawChart(list){
     var ySys = yScale(r.sys), yDia = yScale(r.dia);
     var top = Math.min(ySys, yDia);
     var h = Math.max(3, Math.abs(yDia - ySys));
-    svg += '<rect data-id="' + r.id + '" x="' + (cx - barW/2) + '" y="' + top + '" width="' + barW + '" height="' + h + '" rx="' + (barW/2) + '" class="bar"/>';
+    var arm = r.arm === 'L' ? 'l' : 'r';
+    var pos = (r.pos === 'lie' || r.pos === 'stand') ? r.pos : 'sit';
+    var inset = pos === 'stand' ? 1 : (pos === 'lie' ? 0.75 : 0);
+    svg += '<rect data-id="' + r.id + '" x="' + (cx - barW/2 + inset) + '" y="' + (top + inset) + '" width="' + Math.max(1, barW - inset*2) + '" height="' + Math.max(1, h - inset*2) + '" rx="' + Math.max(0, barW/2 - inset) + '" class="bar arm-' + arm + ' pos-' + pos + '"/>';
+    if (r.note){
+      svg += '<circle cx="' + cx + '" cy="' + (top + h/2) + '" r="' + Math.max(2, Math.min(3.5, barW/2 - 1.5)) + '" class="bar-note"/>';
+    }
+    if (r.meds){
+      svg += '<rect x="' + (cx - barW/2) + '" y="' + (marginTop + plotH + 3) + '" width="' + barW + '" height="2" class="bar-meds"/>';
+    }
     if (showLabels){
       svg += '<text x="' + cx + '" y="' + (top - 6) + '" class="bar-label" text-anchor="middle">' + r.sys + '</text>';
       svg += '<text x="' + cx + '" y="' + (top + h + 14) + '" class="bar-label" text-anchor="middle">' + r.dia + '</text>';
@@ -1174,7 +1256,9 @@ chartWrap.addEventListener('click', function(e){
   var rBox = rect.getBoundingClientRect();
   var tip = document.createElement('div');
   tip.className = 'chart-tooltip';
-  tip.innerHTML = '<b>' + rec.sys + '/' + rec.dia + '</b>, пульс ' + rec.pulse + '<br>' + formatDatetimeRow(rec.ts);
+  tip.innerHTML = '<b>' + rec.sys + '/' + rec.dia + '</b>, пульс ' + rec.pulse + '<br>' + formatDatetimeRow(rec.ts) +
+    '<br>' + esc(recordMeta(rec, true)) +
+    (rec.note ? '<span class="tt-note">' + esc(rec.note) + '</span>' : '');
   chartWrap.style.position = 'relative';
   chartWrap.appendChild(tip);
   var left = rBox.left - wrapRect.left + rBox.width / 2;
@@ -1188,6 +1272,12 @@ document.addEventListener('click', function(){ removeTooltip(); });
 function removeTooltip(){
   if (activeTooltip && activeTooltip.parentNode){ activeTooltip.parentNode.removeChild(activeTooltip); }
   activeTooltip = null;
+}
+
+function hcMeta(r){
+  var m = recordMeta(r, false);
+  if (r.note) m += (m ? ' \u00b7 ' : '') + '\u00ab' + r.note + '\u00bb';
+  return m ? '<span class="hc-meta">' + esc(m) + '</span>' : '';
 }
 
 function renderHistoryList(){
@@ -1204,6 +1294,7 @@ function renderHistoryList(){
       '<div class="hc-left">' +
         '<span class="hc-values">' + r.sys + '<span class="hc-sep">|</span>' + r.dia + '</span>' +
         '<span class="hc-pulse">' + r.pulse + ' BPM</span>' +
+        hcMeta(r) +
       '</div>' +
       '<div class="hc-time">' + formatHistoryRight(r.ts, now) + '</div>' +
     '</button>';
@@ -1292,15 +1383,17 @@ window.addEventListener('popstate', function(){
 
 /* ===================== record screen ===================== */
 function lastValues(){
-  if (records.length) return { sys: records[0].sys, dia: records[0].dia, pulse: records[0].pulse };
-  return { sys: 120, dia: 80, pulse: 70 };
+  if (records.length) return { sys: records[0].sys, dia: records[0].dia, pulse: records[0].pulse, arm: records[0].arm || 'R', pos: records[0].pos || 'sit' };
+  return { sys: 120, dia: 80, pulse: 70, arm: 'R', pos: 'sit' };
 }
 
 function openRecordScreen(record){
   editingId = record ? record.id : null;
-  var base = record ? { sys: record.sys, dia: record.dia, pulse: record.pulse, ts: record.ts } :
-    (function(){ var lv = lastValues(); return { sys: lv.sys, dia: lv.dia, pulse: lv.pulse, ts: Date.now() }; })();
-  working = { sys: base.sys, dia: base.dia, pulse: base.pulse, ts: base.ts };
+  var base = record ? { sys: record.sys, dia: record.dia, pulse: record.pulse, ts: record.ts, arm: record.arm || 'R', pos: record.pos || 'sit', meds: !!record.meds, note: record.note || '' } :
+    (function(){ var lv = lastValues(); return { sys: lv.sys, dia: lv.dia, pulse: lv.pulse, ts: Date.now(), arm: lv.arm, pos: lv.pos, meds: false, note: '' }; })();
+  working = { sys: base.sys, dia: base.dia, pulse: base.pulse, ts: base.ts, arm: base.arm, pos: base.pos, meds: base.meds, note: base.note };
+  noteInput.value = working.note;
+  syncOpts();
 
   btnDelete.classList.toggle('hidden', !record);
 
@@ -1319,6 +1412,27 @@ function openRecordScreen(record){
   validateForm();
 }
 
+function syncOpts(){
+  var segs = screenRecord.querySelectorAll('.seg');
+  for (var i = 0; i < segs.length; i++){
+    var key = segs[i].getAttribute('data-key');
+    var cur = key === 'meds' ? (working.meds ? '1' : '0') : working[key];
+    var btns = segs[i].querySelectorAll('.seg-btn');
+    for (var j = 0; j < btns.length; j++){
+      btns[j].setAttribute('aria-checked', btns[j].getAttribute('data-v') === cur ? 'true' : 'false');
+    }
+  }
+}
+screenRecord.addEventListener('click', function(e){
+  var btn = e.target.closest ? e.target.closest('.seg-btn') : null;
+  if (!btn || !working) return;
+  var key = btn.parentNode.getAttribute('data-key');
+  var v = btn.getAttribute('data-v');
+  working[key] = key === 'meds' ? v === '1' : v;
+  syncOpts();
+});
+noteInput.addEventListener('input', function(){ if (working) working.note = noteInput.value; });
+
 function updateDtValueLabel(){
   dtValueLabel.textContent = formatDatetimeRow(working.ts);
 }
@@ -1329,16 +1443,24 @@ function validateForm(){
   hintDia.textContent = (working.dia >= working.sys) ? 'Меньше систолического' : '';
 }
 
+function buildRecord(id, ts){
+  var rec = { id: id, ts: ts, sys: working.sys, dia: working.dia, pulse: working.pulse, arm: working.arm, pos: working.pos };
+  if (working.meds) rec.meds = true;
+  var note = (working.note || '').trim();
+  if (note) rec.note = note.slice(0, 80);
+  return rec;
+}
+
 function saveWorkingRecord(){
   if (working.dia >= working.sys) return;
   var ts = Math.min(working.ts, Date.now());
   if (editingId){
     var idx = records.findIndex(function(r){ return r.id === editingId; });
     if (idx !== -1){
-      records[idx] = { id: editingId, ts: ts, sys: working.sys, dia: working.dia, pulse: working.pulse };
+      records[idx] = buildRecord(editingId, ts);
     }
   } else {
-    records.push({ id: genId(), ts: ts, sys: working.sys, dia: working.dia, pulse: working.pulse });
+    records.push(buildRecord(genId(), ts));
   }
   persistRecords(records);
   records = loadRecords();
