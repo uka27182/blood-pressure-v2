@@ -317,20 +317,22 @@
     margin:0 0 6px;
   }
   .dt-summary-row #dt-value-label{white-space:nowrap;}
-  #screen-record .topbar-inner{padding-top:4px;padding-bottom:0;}
+  #screen-record .topbar-inner{padding:4px 10px 0;}
+  #screen-record .content-inner{padding-left:10px;padding-right:10px;}
 
   .wheels-row{
     display:flex;
+    align-items:flex-start;
     gap:8px;
-    background:var(--card);
-    border-radius:16px;
-    padding:6px 6px 0 4px;
   }
-  .wheels-main{flex:1 1 0;min-width:0;display:flex;gap:2px;}
-  .opt-col{flex:0 0 auto;display:flex;flex-direction:column;gap:8px;padding-top:2px;}
-  .seg{display:flex;flex-direction:column;gap:2px;background:var(--card2);border-radius:12px;padding:3px;}
-  .seg-btn{width:38px;height:38px;border-radius:9px;color:var(--muted);display:flex;align-items:center;justify-content:center;}
-  .seg-btn svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+  .wheels-main{flex:1 1 0;min-width:0;display:flex;gap:2px;background:var(--card);border-radius:16px;padding:6px 4px 0;}
+  .opt-col{flex:0 0 auto;display:flex;flex-direction:column;gap:8px;height:226px;padding:4px;background:var(--card);border-radius:16px;}
+  .seg{display:flex;flex-direction:column;gap:2px;}
+  .seg[data-key="arm"]{flex:2;}
+  .seg[data-key="pos"]{flex:3;}
+  .seg[data-key="meds"]{flex:1;}
+  .seg-btn{flex:1;min-height:0;width:36px;border-radius:9px;color:var(--muted);display:flex;align-items:center;justify-content:center;}
+  .seg-btn svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
   .seg-btn[aria-checked="true"]{background:var(--accent);color:#fff;}
   .note-input{display:block;width:100%;height:44px;margin-top:10px;background:var(--card);color:var(--text);border:0;border-radius:14px;padding:0 14px;font-size:16px;font-family:inherit;}
   .note-input::placeholder{color:var(--muted-dim);}
@@ -381,8 +383,6 @@
     line-height:1.5;
     padding:10px 2px 14px;
   }
-  @media (max-width:360px){ .wheel-label{font-size:9.5px;letter-spacing:-0.2px;} }
-  .wheel-label .unit{display:block;color:var(--muted-dim);font-size:11px;}
   .wheel-hint{
     color:var(--accent);
     font-size:11px;
@@ -640,17 +640,17 @@
           <div class="wheel-col">
             <div class="wheel-frame"><div class="wheel wheel-accent" id="wheel-sys"></div></div>
             <div class="wheel-hint" id="hint-sys"></div>
-            <div class="wheel-label">Систолическое<span class="unit">mmHg</span></div>
+            <div class="wheel-label">Верхнее</div>
           </div>
           <div class="wheel-col">
             <div class="wheel-frame"><div class="wheel wheel-accent" id="wheel-dia"></div></div>
             <div class="wheel-hint" id="hint-dia"></div>
-            <div class="wheel-label">Диастолическое<span class="unit">mmHg</span></div>
+            <div class="wheel-label">Нижнее</div>
           </div>
           <div class="wheel-col">
             <div class="wheel-frame"><div class="wheel wheel-accent" id="wheel-pulse"></div></div>
             <div class="wheel-hint" id="hint-pulse"></div>
-            <div class="wheel-label">Пульс<span class="unit">bpm</span></div>
+            <div class="wheel-label">Пульс</div>
           </div>
         </div>
         <div class="opt-col">
