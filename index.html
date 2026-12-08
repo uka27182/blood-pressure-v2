@@ -322,16 +322,13 @@
 
   .wheels-row{
     display:flex;
-    align-items:flex-start;
+    align-items:stretch;
     gap:8px;
   }
   .wheels-main{flex:1 1 0;min-width:0;display:flex;gap:2px;background:var(--card);border-radius:16px;padding:6px 4px 0;}
-  .opt-col{flex:0 0 auto;display:flex;flex-direction:column;gap:8px;height:226px;padding:4px;background:var(--card);border-radius:16px;}
+  .opt-col{flex:0 0 auto;display:flex;flex-direction:column;justify-content:space-between;padding:4px;background:var(--card);border-radius:16px;}
   .seg{display:flex;flex-direction:column;gap:2px;}
-  .seg[data-key="arm"]{flex:2;}
-  .seg[data-key="pos"]{flex:3;}
-  .seg[data-key="meds"]{flex:1;}
-  .seg-btn{flex:1;min-height:0;width:36px;border-radius:9px;color:var(--muted);display:flex;align-items:center;justify-content:center;}
+  .seg-btn{flex:0 0 auto;width:34px;height:34px;border-radius:9px;color:var(--muted);display:flex;align-items:center;justify-content:center;}
   .seg-btn svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
   .seg-btn[aria-checked="true"]{background:var(--accent);color:#fff;}
   .note-input{display:block;width:100%;height:44px;margin-top:10px;background:var(--card);color:var(--text);border:0;border-radius:14px;padding:0 14px;font-size:16px;font-family:inherit;}
@@ -349,8 +346,8 @@
   .wheel::-webkit-scrollbar{display:none;}
   .wheel.dragging{scroll-snap-type:none;}
   .wheel-item{
-    height:44px;
-    line-height:44px;
+    height:36px;
+    line-height:36px;
     text-align:center;
     scroll-snap-align:center;
     font-size:19px;
@@ -373,22 +370,22 @@
     height:1px;
     background:var(--divider);
   }
-  .wheel-frame::before{top:calc(50% - 22px);}
-  .wheel-frame::after{top:calc(50% + 22px);}
+  .wheel-frame::before{top:calc(50% - 18px);}
+  .wheel-frame::after{top:calc(50% + 18px);}
 
   .wheel-label{
     color:var(--muted);
     font-size:12px;
     text-align:center;
     line-height:1.5;
-    padding:10px 2px 14px;
+    padding:4px 2px 14px;
   }
   .wheel-hint{
     color:var(--accent);
     font-size:11px;
     line-height:1.35;
     text-align:center;
-    min-height:28px;
+    min-height:8px;
     padding:0 2px;
   }
 
@@ -762,7 +759,7 @@ var SYS_MIN=70, SYS_MAX=250;
 var DIA_MIN=40, DIA_MAX=150;
 var PULSE_MIN=30, PULSE_MAX=220;
 
-var ITEM_H = 44;
+var ITEM_H = 36;
 var VISIBLE_ITEMS = 5;
 var WHEEL_H = ITEM_H * VISIBLE_ITEMS;
 
