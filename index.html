@@ -314,24 +314,25 @@
     color:var(--muted);
     font-size:14px;
     font-weight:600;
-    margin:6px 0 8px;
+    margin:0 0 6px;
   }
   .dt-summary-row #dt-value-label{white-space:nowrap;}
+  #screen-record .topbar-inner{padding-top:4px;padding-bottom:0;}
 
   .wheels-row{
     display:flex;
     gap:8px;
     background:var(--card);
     border-radius:16px;
-    padding:6px 6px 0;
+    padding:6px 6px 0 4px;
   }
-  .opts{background:var(--card);border-radius:16px;padding:12px;margin-top:10px;display:flex;flex-direction:column;gap:10px;}
-  .opt-row{display:flex;align-items:center;gap:10px;}
-  .opt-label{flex:0 0 84px;color:var(--muted);font-size:14px;font-weight:600;}
-  .seg{flex:1;display:flex;gap:3px;background:var(--card2);border-radius:12px;padding:3px;}
-  .seg-btn{flex:1;min-height:40px;border-radius:9px;font-size:14px;font-weight:600;color:var(--muted);}
+  .wheels-main{flex:1 1 0;min-width:0;display:flex;gap:2px;}
+  .opt-col{flex:0 0 auto;display:flex;flex-direction:column;gap:8px;padding-top:2px;}
+  .seg{display:flex;flex-direction:column;gap:2px;background:var(--card2);border-radius:12px;padding:3px;}
+  .seg-btn{width:38px;height:38px;border-radius:9px;color:var(--muted);display:flex;align-items:center;justify-content:center;}
+  .seg-btn svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
   .seg-btn[aria-checked="true"]{background:var(--accent);color:#fff;}
-  .note-input{flex:1;min-width:0;height:46px;background:var(--card2);color:var(--text);border:0;border-radius:12px;padding:0 12px;font-size:16px;font-family:inherit;}
+  .note-input{display:block;width:100%;height:44px;margin-top:10px;background:var(--card);color:var(--text);border:0;border-radius:14px;padding:0 14px;font-size:16px;font-family:inherit;}
   .note-input::placeholder{color:var(--muted-dim);}
   .wheel-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;}
   .wheel{
@@ -350,7 +351,7 @@
     line-height:44px;
     text-align:center;
     scroll-snap-align:center;
-    font-size:22px;
+    font-size:19px;
     font-weight:600;
     color:var(--muted);
     user-select:none;
@@ -380,6 +381,7 @@
     line-height:1.5;
     padding:10px 2px 14px;
   }
+  @media (max-width:360px){ .wheel-label{font-size:9.5px;letter-spacing:-0.2px;} }
   .wheel-label .unit{display:block;color:var(--muted-dim);font-size:11px;}
   .wheel-hint{
     color:var(--accent);
@@ -398,7 +400,7 @@
     background:var(--card);
     border-radius:14px;
     padding:0 4px;
-    margin-bottom:20px;
+    margin-bottom:8px;
   }
   .dt-wheel-col{flex:1 1 0;min-width:0;}
   .dt-col-year{flex:1.1 1 0;}
@@ -634,51 +636,40 @@
       </div>
 
       <div class="wheels-row">
-        <div class="wheel-col">
-          <div class="wheel-frame"><div class="wheel wheel-accent" id="wheel-sys"></div></div>
-          <div class="wheel-hint" id="hint-sys"></div>
-          <div class="wheel-label">Систолическое<span class="unit">mmHg</span></div>
+        <div class="wheels-main">
+          <div class="wheel-col">
+            <div class="wheel-frame"><div class="wheel wheel-accent" id="wheel-sys"></div></div>
+            <div class="wheel-hint" id="hint-sys"></div>
+            <div class="wheel-label">Систолическое<span class="unit">mmHg</span></div>
+          </div>
+          <div class="wheel-col">
+            <div class="wheel-frame"><div class="wheel wheel-accent" id="wheel-dia"></div></div>
+            <div class="wheel-hint" id="hint-dia"></div>
+            <div class="wheel-label">Диастолическое<span class="unit">mmHg</span></div>
+          </div>
+          <div class="wheel-col">
+            <div class="wheel-frame"><div class="wheel wheel-accent" id="wheel-pulse"></div></div>
+            <div class="wheel-hint" id="hint-pulse"></div>
+            <div class="wheel-label">Пульс<span class="unit">bpm</span></div>
+          </div>
         </div>
-        <div class="wheel-col">
-          <div class="wheel-frame"><div class="wheel wheel-accent" id="wheel-dia"></div></div>
-          <div class="wheel-hint" id="hint-dia"></div>
-          <div class="wheel-label">Диастолическое<span class="unit">mmHg</span></div>
-        </div>
-        <div class="wheel-col">
-          <div class="wheel-frame"><div class="wheel wheel-accent" id="wheel-pulse"></div></div>
-          <div class="wheel-hint" id="hint-pulse"></div>
-          <div class="wheel-label">Пульс<span class="unit">bpm</span></div>
+        <div class="opt-col">
+          <div class="seg" data-key="arm" role="radiogroup" aria-label="Рука">
+            <button type="button" class="seg-btn" role="radio" data-v="L" aria-checked="false" aria-label="Левая рука" title="Левая рука"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><path d="M12 8v7M12 15l-3 6M12 15l3 6"/><path d="M12 10L5 12" stroke-width="3.4"/><path d="M12 10l7 2" opacity=".35"/></svg></button>
+            <button type="button" class="seg-btn" role="radio" data-v="R" aria-checked="false" aria-label="Правая рука" title="Правая рука"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><path d="M12 8v7M12 15l-3 6M12 15l3 6"/><path d="M12 10l7 2" stroke-width="3.4"/><path d="M12 10L5 12" opacity=".35"/></svg></button>
+          </div>
+          <div class="seg" data-key="pos" role="radiogroup" aria-label="Положение">
+            <button type="button" class="seg-btn" role="radio" data-v="sit" aria-checked="false" aria-label="Сидя" title="Сидя"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="5" r="2.2"/><path d="M9 8v6h6v6.5M9 10.5l4.5 3"/></svg></button>
+            <button type="button" class="seg-btn" role="radio" data-v="lie" aria-checked="false" aria-label="Лёжа" title="Лёжа"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="11.5" r="2.2"/><path d="M8.5 12.5H21M3 17h18" /><path d="M3 17h18" opacity=".35"/></svg></button>
+            <button type="button" class="seg-btn" role="radio" data-v="stand" aria-checked="false" aria-label="Стоя" title="Стоя"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><path d="M12 8v7M12 15l-3 6M12 15l3 6"/><path d="M12 10l-3.5 5M12 10l3.5 5"/></svg></button>
+          </div>
+          <div class="seg" data-key="meds" role="group" aria-label="Таблетки">
+            <button type="button" class="seg-btn" role="checkbox" data-v="1" aria-checked="false" aria-label="Принял таблетки" title="Принял таблетки"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-45 12 12)"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/><path d="M12 8h5a4 4 0 010 8h-5z" fill="currentColor" stroke="none" opacity=".45"/></g></svg></button>
+          </div>
         </div>
       </div>
 
-      <div class="opts">
-        <div class="opt-row">
-          <span class="opt-label">Рука</span>
-          <div class="seg" data-key="arm" role="radiogroup" aria-label="Рука">
-            <button type="button" class="seg-btn" role="radio" data-v="R" aria-checked="false">Правая</button>
-            <button type="button" class="seg-btn" role="radio" data-v="L" aria-checked="false">Левая</button>
-          </div>
-        </div>
-        <div class="opt-row">
-          <span class="opt-label">Положение</span>
-          <div class="seg" data-key="pos" role="radiogroup" aria-label="Положение">
-            <button type="button" class="seg-btn" role="radio" data-v="sit" aria-checked="false">Сидя</button>
-            <button type="button" class="seg-btn" role="radio" data-v="lie" aria-checked="false">Лёжа</button>
-            <button type="button" class="seg-btn" role="radio" data-v="stand" aria-checked="false">Стоя</button>
-          </div>
-        </div>
-        <div class="opt-row">
-          <span class="opt-label">Таблетки</span>
-          <div class="seg" data-key="meds" role="radiogroup" aria-label="Таблетки">
-            <button type="button" class="seg-btn" role="radio" data-v="0" aria-checked="false">Нет</button>
-            <button type="button" class="seg-btn" role="radio" data-v="1" aria-checked="false">Принял</button>
-          </div>
-        </div>
-        <div class="opt-row">
-          <span class="opt-label">Заметка</span>
-          <input class="note-input" id="note-input" type="text" maxlength="80" autocomplete="off" placeholder="Например: после кофе" aria-label="Заметка">
-        </div>
-      </div>
+      <input class="note-input" id="note-input" type="text" maxlength="80" autocomplete="off" placeholder="Заметка" aria-label="Заметка">
 
       <button class="ghost-btn danger hidden" id="btn-delete">Удалить</button>
     </div>
@@ -1428,7 +1419,7 @@ screenRecord.addEventListener('click', function(e){
   if (!btn || !working) return;
   var key = btn.parentNode.getAttribute('data-key');
   var v = btn.getAttribute('data-v');
-  working[key] = key === 'meds' ? v === '1' : v;
+  if (key === 'meds') working.meds = !working.meds; else working[key] = v;
   syncOpts();
 });
 noteInput.addEventListener('input', function(){ if (working) working.note = noteInput.value; });
